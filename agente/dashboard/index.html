@@ -1,0 +1,292 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.mf { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.mf h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.mf h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.mf-lead { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; }
+.mf-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.mf-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.mf-card .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mf-card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+.mf-card .sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.mf-ok { color: var(--color-ok); } .mf-bad { color: var(--color-bad); } .mf-warn { color: var(--color-warn); }
+.mf-panel { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.mf-row { display: flex; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.mf-chart { position: relative; min-height: 220px; }
+.mf-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.mf-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.mf-tablewrap { overflow-x: auto; }
+.mf table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+.mf th, .mf td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.mf td.num, .mf th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mf .tag { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mf details summary { cursor: pointer; color: var(--color-fg-muted); }
+</style>
+
+<div class="mf">
+  <header id="titulo">
+    <h1>Mis Finanzas</h1>
+    <p class="mf-lead">En <b data-draw="mesNombre">—</b> llevás gastados <b data-draw="gastoMesTxt" data-source="porMes" data-field="gasto">—</b>. El mes que viene vas a necesitar unos <b data-draw="necesitasTxt" data-source="resumen" data-field="necesitas_mes_siguiente" data-row="0">—</b>.</p>
+  </header>
+
+  <div class="mf-row">
+    <label class="tag" for="mf-mes">Mes</label>
+    <select id="mf-mes" class="dash-select" data-draw="selMes" aria-label="Mes"></select>
+  </div>
+
+  <section class="mf-cards" id="tarjetas">
+    <div class="mf-card" id="card-gasto">
+      <div class="lbl">Gastado en el mes</div>
+      <div class="big dash-skeleton" data-draw="gastoMes" data-source="porMes" data-field="gasto">—</div>
+      <div class="sub">Plata que salió de tu saldo de MP. <span data-draw="vsAnterior">—</span></div>
+    </div>
+    <div class="mf-card" id="card-necesitas">
+      <div class="lbl">Necesitás el mes que viene</div>
+      <div class="big dash-skeleton" data-draw="necesitas" data-source="resumen" data-field="necesitas_mes_siguiente" data-row="0">—</div>
+      <div class="sub">Fijos <span data-draw="fijosMes" data-source="resumen" data-field="fijos_mes" data-row="0">—</span> + variables promedio <span data-draw="varProm" data-source="resumen" data-field="variables_promedio_mes" data-row="0">—</span></div>
+    </div>
+    <div class="mf-card" id="card-ingreso">
+      <div class="lbl">Ingresos vs. lo que necesitás</div>
+      <div class="big dash-skeleton" data-draw="diferencia" data-source="resumen" data-field="diferencia" data-row="0">—</div>
+      <div class="sub" data-draw="difSub">—</div>
+    </div>
+    <div class="mf-card" id="card-dolar">
+      <div class="lbl">Dólar tarjeta</div>
+      <div class="big dash-skeleton" data-draw="dolar" data-source="resumen" data-field="dolar_tarjeta" data-row="0">—</div>
+      <div class="sub">Se usa para Claude y Apple TV.</div>
+    </div>
+  </section>
+
+  <section class="mf-panel" id="categorias">
+    <h2>¿En qué gastaste?</h2>
+    <div class="mf-chart" data-draw="chartCat" data-source="porMesCategoria"></div>
+  </section>
+
+  <section class="mf-panel" id="meses">
+    <h2>Gasto por mes</h2>
+    <div class="mf-chart" data-draw="chartMes" data-source="porMes"></div>
+  </section>
+
+  <section class="mf-panel" id="fijos">
+    <h2>Gastos fijos</h2>
+    <div class="mf-tablewrap">
+      <table data-source="fijos" data-row-key="nombre">
+        <thead><tr><th data-field="nombre">Gasto</th><th data-field="como_se_paga">Cómo se paga</th><th data-field="vence">Vence</th><th class="num" data-field="monto_ars">Monto</th></tr></thead>
+        <tbody data-draw="tablaFijos"></tbody>
+      </table>
+    </div>
+    <p class="tag">Los marcados con * son estimados: decile al agente el monto real y lo corrige.</p>
+  </section>
+
+  <section class="mf-panel" id="movimientos">
+    <h2>Movimientos del mes</h2>
+    <div class="mf-tablewrap">
+      <table data-source="movimientos" data-row-key="id">
+        <thead><tr><th data-field="fecha">Fecha</th><th data-field="descripcion">Detalle</th><th data-field="categoria">Categoría</th><th data-field="medio">Medio</th><th class="num" data-field="monto">Monto</th></tr></thead>
+        <tbody data-draw="tablaMov"></tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Cómo se cuenta</summary>
+      <p class="tag">Se cuenta lo que sale de tu saldo de Mercado Pago. Las compras con tarjeta de crédito o Mercado Crédito aparecen como "financiado" y no suman: se cuentan cuando pagás el resumen o la cuota. No se cuentan los cobros del Point de Rocío ni la plata que pasás del banco a MP.</p>
+    </details>
+  </section>
+</div>
+
+<script>
+window.mf = (() => {
+  const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['$', ''] });
+  const fmt = loc.format('$,.0f');
+  const short = (v) => Math.abs(v) >= 1e6 ? '$' + loc.format(',.2f')(v / 1e6) + ' M' : fmt(v);
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const nombreMes = (m) => m ? meses[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) : '—';
+  return { fmt, short, nombreMes, mes: null };
+})();
+
+dash.calc('porMes', {
+  title: 'Gasto por mes',
+  description: 'Suma de los movimientos de tipo gasto, y aparte los financiados, por mes.',
+  inputs: ['movimientos'],
+  fn: (movimientos) => {
+    const m = d3.rollups(movimientos, (v) => ({
+      gasto: d3.sum(v.filter((r) => r.tipo === 'gasto'), (r) => +r.monto),
+      financiado: d3.sum(v.filter((r) => r.tipo === 'financiado'), (r) => +r.monto)
+    }), (r) => r.mes);
+    return m.map(([mes, o]) => ({ mes, gasto: Math.round(o.gasto), financiado: Math.round(o.financiado) })).sort((a, b) => d3.ascending(a.mes, b.mes));
+  }
+});
+
+dash.calc('porMesCategoria', {
+  title: 'Gasto por categoría y mes',
+  description: 'Suma de los movimientos de tipo gasto por mes y categoría.',
+  inputs: ['movimientos'],
+  fn: (movimientos) => d3.rollups(movimientos.filter((r) => r.tipo === 'gasto'), (v) => d3.sum(v, (r) => +r.monto), (r) => r.mes, (r) => r.categoria)
+    .flatMap(([mes, cats]) => cats.map(([categoria, monto]) => ({ mes, categoria, monto: Math.round(monto) })))
+});
+
+function mfMesActual() {
+  const p = dash.data('porMes');
+  if (p.status !== 'ok' || !p.data.length) return null;
+  if (!mf.mes || !p.data.some((r) => r.mes === mf.mes)) mf.mes = p.data[p.data.length - 1].mes;
+  return mf.mes;
+}
+
+function mfRedrawMes() {
+  ['mesNombre','gastoMesTxt','gastoMes','vsAnterior','chartCat','tablaMov'].forEach((n) => dash.draw(n));
+}
+
+dash.onData(() => {
+  document.querySelectorAll('.dash-skeleton').forEach((el) => {
+    const src = el.getAttribute('data-source');
+    if (src && dash.data(src).status !== 'loading') el.classList.remove('dash-skeleton');
+  });
+});
+
+dash.draw('selMes', (sel) => {
+  const p = dash.data('porMes');
+  const mes = mfMesActual();
+  const rows = p.status === 'ok' ? p.data.slice().reverse() : [];
+  sel.replaceChildren(...rows.map((r) => new Option(mf.nombreMes(r.mes), r.mes)));
+  if (mes) sel.value = mes;
+  sel.onchange = () => { mf.mes = sel.value; mfRedrawMes(); };
+});
+
+dash.draw('mesNombre', (el) => { el.textContent = mf.nombreMes(mfMesActual()); });
+
+function mfGastoDraw(el) {
+  const p = dash.data('porMes');
+  const mes = mfMesActual();
+  const r = p.status === 'ok' ? p.data.find((x) => x.mes === mes) : null;
+  el.setAttribute('data-where', 'mes=' + (mes || ''));
+  el.textContent = r ? mf.fmt(r.gasto) : (p.status === 'error' ? 'No cargó' : '—');
+}
+dash.draw('gastoMes', mfGastoDraw);
+dash.draw('gastoMesTxt', mfGastoDraw);
+
+dash.draw('vsAnterior', (el) => {
+  const p = dash.data('porMes');
+  const mes = mfMesActual();
+  if (p.status !== 'ok' || !mes) { el.textContent = '—'; return; }
+  const i = p.data.findIndex((x) => x.mes === mes);
+  const r = p.data[i];
+  el.textContent = r && r.financiado ? 'Además, ' + mf.fmt(r.financiado) + ' financiado.' : '';
+});
+
+function mfResumen(campo, el, f) {
+  const d = dash.data('resumen');
+  const r = d.status === 'ok' ? d.data[0] : null;
+  el.textContent = r && r[campo] != null ? f(r[campo]) : (d.status === 'error' ? 'No cargó' : '—');
+  return r;
+}
+dash.draw('necesitas', (el) => mfResumen('necesitas_mes_siguiente', el, mf.fmt));
+dash.draw('necesitasTxt', (el) => mfResumen('necesitas_mes_siguiente', el, mf.fmt));
+dash.draw('fijosMes', (el) => mfResumen('fijos_mes', el, mf.fmt));
+dash.draw('varProm', (el) => mfResumen('variables_promedio_mes', el, mf.fmt));
+dash.draw('dolar', (el) => mfResumen('dolar_tarjeta', el, mf.fmt));
+dash.draw('diferencia', (el) => {
+  const d = dash.data('resumen');
+  const r = d.status === 'ok' ? d.data[0] : null;
+  el.classList.remove('mf-ok', 'mf-bad', 'mf-warn');
+  if (!r) { el.textContent = '—'; return; }
+  if (r.diferencia == null) { el.textContent = 'Sin datos'; el.classList.add('mf-warn'); return; }
+  el.textContent = (r.diferencia >= 0 ? '+' : '−') + mf.fmt(Math.abs(r.diferencia));
+  el.classList.add(r.diferencia >= 0 ? 'mf-ok' : 'mf-bad');
+});
+dash.draw('difSub', (el) => {
+  const d = dash.data('resumen');
+  const r = d.status === 'ok' ? d.data[0] : null;
+  if (!r) { el.textContent = '—'; return; }
+  el.textContent = r.diferencia == null ? 'Decile al agente cuánto cobraste este mes (sueldo + horas extra).'
+    : (r.diferencia >= 0 ? 'Te sobra, según tu ingreso promedio.' : 'Te falta, según tu ingreso promedio.');
+});
+
+function mfTip(el) {
+  let t = el.querySelector('.mf-tip');
+  if (!t) { t = document.createElement('div'); t.className = 'mf-tip'; t.hidden = true; el.appendChild(t); }
+  return t;
+}
+
+dash.draw('chartCat', (el) => {
+  const d = dash.data('porMesCategoria');
+  const mes = mfMesActual();
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'No se pudo cargar.' : '—'; return; }
+  const rows = d.data.filter((r) => r.mes === mes).sort((a, b) => b.monto - a.monto);
+  if (!rows.length) { el.textContent = 'Sin gastos este mes.'; return; }
+  const W = el.clientWidth || 320, bar = 22, gap = 8;
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Gasto por categoría en ' + mf.nombreMes(mes)).attr('width', W).attr('height', 10);
+  const lbls = svg.selectAll('text.c').data(rows).join('text').attr('class', 'c').text((r) => r.categoria);
+  const lw = d3.max(lbls.nodes(), (n) => n.getComputedTextLength()) + 8;
+  const vals = svg.selectAll('text.v').data(rows).join('text').attr('class', 'v').text((r) => mf.short(r.monto));
+  const vw = d3.max(vals.nodes(), (n) => n.getComputedTextLength()) + 8;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.monto)]).range([0, Math.max(40, W - lw - vw)]);
+  svg.attr('height', rows.length * (bar + gap));
+  lbls.attr('x', 0).attr('y', (r, i) => i * (bar + gap) + bar / 2).attr('dy', '0.35em');
+  const tip = mfTip(el);
+  svg.selectAll('rect').data(rows).join('rect')
+    .attr('x', lw).attr('y', (r, i) => i * (bar + gap)).attr('height', bar).attr('rx', 3)
+    .attr('width', (r) => Math.max(2, x(r.monto))).style('fill', dash.colors[0])
+    .on('pointermove', (ev, r) => {
+      const tot = d3.sum(rows, (q) => q.monto);
+      tip.textContent = r.categoria + ': ' + mf.fmt(r.monto) + ' (' + Math.round(r.monto / tot * 100) + '%)';
+      const b = el.getBoundingClientRect();
+      tip.style.left = Math.min(ev.clientX - b.left + 10, W - 180) + 'px'; tip.style.top = (ev.clientY - b.top - 30) + 'px'; tip.hidden = false;
+    })
+    .on('pointerleave', () => { tip.hidden = true; });
+  vals.attr('x', (r) => lw + Math.max(2, x(r.monto)) + 6).attr('y', (r, i) => i * (bar + gap) + bar / 2).attr('dy', '0.35em');
+});
+
+dash.draw('chartMes', (el) => {
+  const d = dash.data('porMes');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'No se pudo cargar.' : '—'; return; }
+  const rows = d.data;
+  const W = el.clientWidth || 320, H = 200, m = { t: 20, r: 8, b: 24, l: 8 };
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Gasto por mes').attr('width', W).attr('height', H);
+  const x = d3.scaleBand().domain(rows.map((r) => r.mes)).range([m.l, W - m.r]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.gasto + r.financiado) || 1]).range([H - m.b, m.t]);
+  const tip = mfTip(el);
+  const g = svg.selectAll('g.m').data(rows).join('g').attr('class', 'm');
+  g.append('rect').attr('x', (r) => x(r.mes)).attr('width', x.bandwidth()).attr('y', (r) => y(r.gasto)).attr('height', (r) => y(0) - y(r.gasto)).attr('rx', 3).style('fill', dash.colors[0]);
+  g.append('rect').attr('x', (r) => x(r.mes)).attr('width', x.bandwidth()).attr('y', (r) => y(r.gasto + r.financiado)).attr('height', (r) => y(r.gasto) - y(r.gasto + r.financiado)).attr('rx', 3).style('fill', 'var(--cds-chart-muted)');
+  g.append('text').attr('x', (r) => x(r.mes) + x.bandwidth() / 2).attr('y', (r) => y(r.gasto + r.financiado) - 4).attr('text-anchor', 'middle').text((r) => mf.short(r.gasto));
+  g.append('text').attr('x', (r) => x(r.mes) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((r) => mf.nombreMes(r.mes).split(' ')[0]);
+  g.on('pointermove', (ev, r) => {
+    tip.textContent = mf.nombreMes(r.mes) + ': ' + mf.fmt(r.gasto) + ' gastado, ' + mf.fmt(r.financiado) + ' financiado';
+    const b = el.getBoundingClientRect();
+    tip.style.left = Math.min(ev.clientX - b.left + 10, W - 260) + 'px'; tip.style.top = (ev.clientY - b.top - 30) + 'px'; tip.hidden = false;
+  }).on('pointerleave', () => { tip.hidden = true; });
+});
+
+dash.draw('tablaFijos', (tb) => {
+  const d = dash.data('fijos');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.nombre + (r.estimado === 'sí' ? ' *' : '');
+    tr.insertCell().textContent = r.como_se_paga;
+    tr.insertCell().textContent = r.vence || '—';
+    const c = tr.insertCell(); c.className = 'num';
+    c.textContent = mf.fmt(+r.monto_ars) + (r.moneda === 'USD' ? ' (US$ ' + r.monto_original + ')' : '');
+  });
+});
+
+dash.draw('tablaMov', (tb) => {
+  const d = dash.data('movimientos');
+  const mes = mfMesActual();
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.filter((r) => r.mes === mes && r.tipo !== 'ignorado').forEach((r) => {
+    const tr = tb.insertRow();
+    tr.setAttribute('data-key', encodeURIComponent(r.id));
+    tr.insertCell().textContent = d3.utcFormat('%d/%m')(new Date(r.fecha + 'T00:00:00Z'));
+    tr.insertCell().textContent = r.descripcion;
+    tr.insertCell().textContent = r.categoria + (r.tipo === 'financiado' ? ' · financiado' : r.tipo === 'a_clasificar' ? ' · a clasificar' : r.tipo === 'entrada' ? ' · entrada' : '');
+    tr.insertCell().textContent = r.medio;
+    const c = tr.insertCell(); c.className = 'num'; c.textContent = mf.fmt(+r.monto);
+    if (r.tipo !== 'gasto') tr.style.color = 'var(--color-fg-muted)';
+  });
+});
+</script>

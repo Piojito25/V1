@@ -1,0 +1,125 @@
+{
+ "desde": "2026-10-05",
+ "cuentas_rocio_o_propias": [],
+ "categorias_que_son_fijos": [
+  "Alquiler",
+  "Luz",
+  "Gas",
+  "Tarjeta (resumen)"
+ ],
+ "gastos_fijos": [
+  {
+   "nombre": "Alquiler",
+   "moneda": "ARS",
+   "monto": 645000,
+   "como_se_paga": "Efectivo (transferís desde MP)",
+   "vence": "Antes del 10"
+  },
+  {
+   "nombre": "Luz",
+   "moneda": "ARS",
+   "monto": 97000,
+   "como_se_paga": "La paga Rocío",
+   "vence": "",
+   "estimado": true
+  },
+  {
+   "nombre": "Gas",
+   "moneda": "ARS",
+   "monto": 0,
+   "como_se_paga": "La paga Rocío",
+   "vence": "",
+   "estimado": true
+  },
+  {
+   "nombre": "Claude",
+   "moneda": "USD",
+   "monto": 20,
+   "como_se_paga": "Tarjeta de crédito",
+   "vence": "Con el resumen (4)",
+   "estimado": true
+  },
+  {
+   "nombre": "Apple TV",
+   "moneda": "USD",
+   "monto": 12.99,
+   "como_se_paga": "Tarjeta de crédito",
+   "vence": "Con el resumen (4)",
+   "estimado": true
+  }
+ ],
+ "reglas_categoria": {
+  "Supermercado": [
+   "\\bDIA\\b",
+   "Carrefour",
+   "Coto",
+   "Jumbo",
+   "Disco",
+   "Vea",
+   "Changom",
+   "super",
+   "almac",
+   "verduler",
+   "carnicer"
+  ],
+  "Transporte": [
+   "SUBE",
+   "Uber",
+   "Cabify",
+   "DiDi",
+   "YPF",
+   "Shell",
+   "Axion",
+   "nafta",
+   "peaje"
+  ],
+  "Cuotas": [
+   "Mercado Cr[eé]dito",
+   "debt engine"
+  ],
+  "Suscripciones": [
+   "Meli\\+",
+   "Netflix",
+   "Spotify",
+   "Disney",
+   "Suscrip",
+   "YouTube",
+   "Apple",
+   "Claude",
+   "Anthropic"
+  ],
+  "Comida y salidas": [
+   "Rappi",
+   "PedidosYa",
+   "McDonald",
+   "Burger",
+   "resto",
+   "bar\\b",
+   "pizz",
+   "cafe",
+   "helad",
+   "Open 25",
+   "kiosco",
+   "Los cocos"
+  ],
+  "Seguros": [
+   "Seguro",
+   "asegurad",
+   "CHUBB"
+  ],
+  "Celular e internet": [
+   "Personal",
+   "Claro",
+   "Movistar",
+   "Telecentro",
+   "Fibertel",
+   "recarga"
+  ],
+  "Cuidado personal": [
+   "Peluquer",
+   "barber",
+   "farmacia",
+   "Farmacity"
+  ]
+ }
+}
