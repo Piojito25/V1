@@ -18,10 +18,9 @@
   {
    "nombre": "Luz",
    "moneda": "ARS",
-   "monto": 97000,
+   "monto": 110000,
    "como_se_paga": "La paga Rocío",
-   "vence": "",
-   "estimado": true
+   "vence": ""
   },
   {
    "nombre": "Gas",
