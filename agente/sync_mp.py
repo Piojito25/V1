@@ -118,9 +118,9 @@ def clasificar(p, cfg, estado):
         if str(coll) in cfg["cuentas_rocio_o_propias"]:
             fila.update(tipo="a_clasificar", categoria="¿Para qué fue?")
         else:
-            fila["categoria"] = "Transferencias"
+            fila["categoria"] = cfg.get("transferencias_categoria", {}).get(quien, "Transferencias")
         if medio == "digital_currency":
-            fila.update(tipo="financiado", categoria="Transferencias")
+            fila.update(tipo="financiado", categoria=cfg.get("transferencias_categoria", {}).get(quien, "Transferencias"))
     else:
         fila["categoria"] = categoria(desc, poi, cfg["reglas_categoria"])
         if medio == "credit_card":
