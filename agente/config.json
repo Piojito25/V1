@@ -119,6 +119,15 @@
    "barber",
    "farmacia",
    "Farmacity"
+  ],
+  "Servicios": [
+   "Factura",
+   "Edenor",
+   "Edesur",
+   "Metrogas",
+   "Naturgy",
+   "AySA",
+   "ABL"
   ]
  }
 }
