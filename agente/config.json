@@ -48,6 +48,15 @@
   }
  ],
  "reglas_categoria": {
+  "Luz": [
+   "Edesur",
+   "Edenor"
+  ],
+  "Gas": [
+   "Metrogas",
+   "Naturgy",
+   "Camuzzi"
+  ],
   "Supermercado": [
    "\\bDIA\\b",
    "Carrefour",
@@ -122,10 +131,6 @@
   ],
   "Servicios": [
    "Factura",
-   "Edenor",
-   "Edesur",
-   "Metrogas",
-   "Naturgy",
    "AySA",
    "ABL"
   ]
